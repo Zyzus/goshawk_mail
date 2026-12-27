@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#293b86"/>
+      <stop offset="1" stop-color="#101a42"/>
+    </linearGradient>
+    <linearGradient id="wing" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#a8d7ff"/>
+    </linearGradient>
+  </defs>
+  <rect x="10" y="10" width="236" height="236" rx="50" fill="url(#tile)"/>
+  <rect x="19" y="19" width="218" height="218" rx="42"
+        fill="none" stroke="#718cf0" stroke-opacity=".55" stroke-width="2"/>
+  <path d="M37 69l83 38 38-45 63-24-53 93-57 67-46-35 70-32-66-17Z"
+        fill="url(#wing)"/>
+  <path d="M121 113l49-27-33 47Z" fill="#61caff"/>
+</svg>

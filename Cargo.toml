@@ -1,0 +1,46 @@
+[package]
+name = "goshawk"
+default-run = "goshawk"
+version = "0.1.0"
+description = "Native Linux mail and calendar client with a modern three-pane interface"
+authors = ["Goshawk contributors"]
+edition = "2021"
+license = "MIT OR Apache-2.0"
+publish = false
+repository = "https://github.com/Zyzus/goshaw_mail"
+rust-version = "1.92"
+
+[build-dependencies]
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+tauri-build = { version = "2" }
+pkg-config = "0.3"
+
+[dependencies]
+base64 = "0.22"
+getrandom = "0.3"
+sha2 = "0.10"
+url = "2"
+chrono = { version = "0.4", features = ["serde"] }
+iana-time-zone = "0.1"
+gtk = "0.19"
+imap = { path = "vendor/imap" }
+keyring = { version = "3.6", features = ["sync-secret-service", "crypto-rust"] }
+lettre = { version = "0.11", default-features = false, features = ["builder", "smtp-transport", "native-tls", "hostname"] }
+mailparse = "0.16"
+native-tls = "0.2"
+notify-rust = "4"
+quick-xml = "0.42"
+rusqlite = { version = "0.44", features = ["bundled-sqlcipher"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tauri = { version = "2", features = ["tray-icon", "linux-ksni"] }
+tokio = { version = "1", features = ["time", "sync", "rt-multi-thread"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+libc = "0.2"
+ksni = { version = "0.3", default-features = false, features = ["async-io"] }
+png = "0.18"
+
+[features]
+default = ["custom-protocol"]
+custom-protocol = ["tauri/custom-protocol"]

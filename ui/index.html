@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="pl">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <meta content="#f6f7fb" name="theme-color"/>
+  <title>
+   Goshawk — poczta i kalendarz
+  </title>
+  <link href="./app.css" rel="stylesheet"/>
+ </head>
+ <body>
+  <div class="app-frame">
+   <header class="topbar">
+    <div class="brand-lockup">
+     <div aria-hidden="true" class="brand-mark">
+      <svg viewBox="0 0 32 32">
+       <path d="M3 8l11 5 5-6 10-3-7 12-8 9-6-5 9-4-10-2Z"></path>
+       <path class="brand-detail" d="M15 14l6-3-4 6"></path>
+      </svg>
+     </div>
+     <div class="brand-copy">
+      <strong>
+       Goshawk
+      </strong>
+      <span>
+       Poczta i kalendarz
+      </span>
+     </div>
+    </div>
+    <label aria-label="Szukaj wiadomości" class="global-search">
+     <svg aria-hidden="true" viewBox="0 0 24 24">
+      <circle cx="10.8" cy="10.8" r="6.4">
+      </circle>
+      <path d="m16 16 4.2 4.2">
+      </path>
+     </svg>
+     <input autocomplete="off" id="search-input" placeholder="Szukaj wiadomości" type="search"/>
+     <kbd>
+      /
+     </kbd>
+    </label>
+    <button class="text-button search-all-button" id="search-all" type="button"
+            title="Szukaj w dostępnych folderach serwera">Cała skrzynka</button>
+    <button class="text-button" id="search-filters-toggle" type="button"
+      aria-expanded="false" aria-controls="search-filters">Filtry</button>
+    <form class="search-filters hidden" id="search-filters">
+     <label>Nadawca <input id="search-sender" type="text"></label>
+     <label>Temat <input id="search-subject" type="text"></label>
+     <label>Od dnia <input id="search-after" type="date"></label>
+     <label>Do dnia <input id="search-before" type="date"></label>
+     <label>Konto <select id="search-account"></select></label>
+     <label><input id="search-attachments" type="checkbox"> Z załącznikami</label>
+     <p>Filtry obejmują wiadomości zapisane lokalnie.</p>
+     <button class="primary-button" type="submit">Szukaj</button>
+     <button class="text-button" id="search-filters-close" type="button">Zamknij</button>
+    </form>
+    <div class="topbar-actions">
+     <button
+       aria-label="Odśwież"
+       class="icon-button top-action"
+       id="sync-button"
+       title="Odśwież"
+     >
+      <svg viewBox="0 0 24 24">
+       <path d="M20 7v5h-5">
+       </path>
+       <path d="M4.8 9A7.5 7.5 0 0 1 18 6.5L20 12M4 17v-5h5">
+       </path>
+       <path d="M19.2 15A7.5 7.5 0 0 1 6 17.5L4 12">
+       </path>
+      </svg>
+     </button>
+     <button
+       aria-label="Zmień motyw"
+       class="icon-button top-action"
+       id="theme-button"
+       title="Zmień motyw"
+     >
+      <svg viewBox="0 0 24 24">
+       <circle cx="12" cy="12" r="3.8">
+       </circle>
+       <path
+         d="
+             M12 2.5
+             v2
+             M12 19.5
+             v2
+             M4.5 4.5
+             l1.4 1.4
+             m12.2 12.2 1.4 1.4
+             M2.5 12
+             h2
+             m15 0
+             h2
+             M4.5 19.5
+             l1.4-1.4
+             M18.1 5.9
+             l1.4-1.4"
+       >
+       </path>
+      </svg>
+     </button>
+     <div class="topbar-divider">
+     </div>
+     <div class="profile-menu-anchor" id="profile-menu-anchor">
+     <button aria-label="Konto Alex Morgan" aria-controls="profile-menu" aria-expanded="false"
+             class="profile-button" id="profile-button" type="button">
+      <span class="profile-avatar">
+       AM
+      </span>
+      <span class="profile-caret">
+       ⌄
+      </span>
+     </button>
+     <section aria-label="Szybkie przełączanie kont" class="profile-menu hidden" id="profile-menu">
+      <header class="profile-menu-header">Konta pocztowe</header>
+      <div class="profile-menu-list" id="profile-menu-list"></div>
+      <p class="profile-menu-status" id="profile-menu-status" role="status"></p>
+      <footer class="profile-menu-footer">
+       <button class="profile-menu-add" id="profile-add-account" type="button">
+        <span aria-hidden="true">＋</span> Połącz nowe konto
+       </button>
+       <button class="profile-menu-manage" id="profile-manage-accounts" type="button">
+        Zarządzaj kontami
+       </button>
+      </footer>
+     </section>
+     </div>
+    </div>
+   </header>
+   <main class="workspace">
+    <nav aria-label="Nawigacja główna" class="app-rail">
+     <button aria-label="Poczta" class="rail-button active" data-view="mail" title="Poczta">
+      <svg aria-hidden="true" viewBox="0 0 24 24">
+       <path d="M3 7l3-3h12l3 3v10l-3 3H6l-3-3Z M3 8l9 6 9-6"></path>
+       <path class="icon-detail" d="M8 5h8"></path>
+      </svg>
+      <span>
+       Poczta
+      </span>
+     </button>
+     <button aria-label="Kalendarz" class="rail-button" data-view="calendar" title="Kalendarz">
+      <svg aria-hidden="true" viewBox="0 0 24 24">
+       <path d="M4 7l3-3h10l3 3v11l-2 2H6l-2-2Z M4 10h16 M8 2v5 M16 2v5"></path>
+       <path class="icon-detail" d="M8 13h3 M13 16h3"></path>
+      </svg>
+      <span>
+       Kalendarz
+      </span>
+     </button>
+     <button aria-label="Kontakty" class="rail-button" data-view="contacts" title="Kontakty">
+      <svg aria-hidden="true" viewBox="0 0 24 24">
+       <path d="M12 3l4 2.5v5L12 13l-4-2.5v-5Z M4 20l2-4 4-2h4l4 2 2 4Z"></path>
+       <path class="icon-detail" d="M3 7v5 M21 7v5"></path>
+      </svg>
+      <span>
+       Kontakty
+      </span>
+     </button>
+     <div class="rail-spacer">
+     </div>
+     <button
+       aria-label="Ustawienia"
+       class="rail-button"
+       data-view="settings"
+       title="Ustawienia"
+     >
+      <svg aria-hidden="true" viewBox="0 0 24 24">
+       <path d="M12 2l8.5 5v10L12 22l-8.5-5V7Z M12 8l3.5 2v4L12 16l-3.5-2v-4Z"></path>
+       <path class="icon-detail" d="M8 5l4-2 4 2 M8 19l4 2 4-2"></path>
+      </svg>
+      <span>
+       Ustawienia
+      </span>
+     </button>
+     <button
+       aria-label="Pomoc"
+       class="rail-button help-button"
+       title="Otwórz pomoc"
+     >
+      <svg viewBox="0 0 24 24">
+       <circle cx="12" cy="12" r="9">
+       </circle>
+       <path d="M9.6 9a2.5 2.5 0 1 1 4.1 1.9c-1.2 1-1.7 1.4-1.7 2.8M12 17.2h.01">
+       </path>
+      </svg>
+      <span>
+       Pomoc
+      </span>
+     </button>
+    </nav>
+    <aside class="folder-pane" id="folder-pane">
+     <button class="account-switcher" id="account-switcher">
+      <span class="account-avatar">
+       N
+      </span>
+      <span class="account-label">
+       <strong>
+       Brak konta
+       </strong>
+       <small>
+       Połącz konto pocztowe
+       </small>
+      </span>
+      <span aria-hidden="true" class="account-chevron">
+       ⌄
+      </span>
+     </button>
+     <div class="account-status">
+      <span class="status-dot">
+      </span>
+      Brak konta
+      <span class="status-separator">
+       ·
+      </span>
+      offline
+     </div>
+     <button class="compose-sidebar-button" id="compose-sidebar" type="button"
+       title="Nowa wiadomość (Ctrl+N)">
+      <svg aria-hidden="true" viewBox="0 0 24 24">
+       <path d="M12 5H5v14h14v-7"></path>
+       <path d="m10 14 1-4 7-7 3 3-7 7z"></path>
+      </svg>
+      <span>Nowa wiadomość</span>
+     </button>
+     <div class="folder-heading">
+      <span>
+       ULUBIONE
+      </span>
+      <button aria-label="Więcej folderów" class="subtle-icon">
+       ···
+      </button>
+     </div>
+     <button class="folder-link active" data-folder="inbox">
+      <svg viewBox="0 0 24 24">
+       <path d="M4 5.5h16v13H4z">
+       </path>
+       <path d="M4 13h4l1.5 2h5L16 13h4">
+       </path>
+      </svg>
+      <span>
+       Odebrane
+      </span>
+      <span class="folder-count" data-count="inbox">
+       4
+      </span>
+     </button>
+     <label class="unified-toggle">
+      <input id="unified-inbox" type="checkbox">
+      <span>Wspólne odebrane</span>
+     </label>
+     <button class="folder-link" data-folder="drafts">
+      <svg viewBox="0 0 24 24">
+       <path d="M5 4.5h10l4 4v11H5z">
+       </path>
+       <path d="M14.5 4.5v4h4M8 13h8M8 16.5h5">
+       </path>
+      </svg>
+      <span>
+       Wersje robocze
+      </span>
+      <span class="folder-count muted" data-count="drafts">
+       1
+      </span>
+     </button>
+     <button class="folder-link" data-folder="sent">
+      <svg viewBox="0 0 24 24">
+       <path d="m3.5 11 17-7-6.5 16-3.1-6.4L3.5 11Z">
+       </path>
+       <path d="m11 13.6 4.1-4.1">
+       </path>
+      </svg>
+      <span>
+       Wysłane
+      </span>
+     </button>
+     <button class="folder-link" data-folder="archive">
+      <svg viewBox="0 0 24 24">
+       <path d="M4 7h16v13H4zM3 4h18v3H3zM10 11h4">
+       </path>
+      </svg>
+      <span>
+       Archiwum
+      </span>
+     </button>
+     <div class="folder-heading other-heading">
+      <span>
+       FOLDERY
+      </span>
+      <button aria-label="Dodaj folder" class="subtle-icon">
+       +
+      </button>
+     </div>
+     <button class="folder-link" data-folder="junk">
+      <svg viewBox="0 0 24 24">
+       <path d="M4 7h16v13H4zM3 4h18v3H3zM9 11v4M15 11v4">
+       </path>
+      </svg>
+      <span>
+       Niechciane
+      </span>
+      <span class="folder-count muted" data-count="junk">
+       1
+      </span>
+     </button>
+     <button class="folder-link" data-folder="deleted">
+      <svg viewBox="0 0 24 24">
+       <path d="M4 7h16M9 7V4h6v3m3 0-.8 13H6.8L6 7m4 3v6m4-6v6">
+       </path>
+      </svg>
+      <span>
+       Elementy usunięte
+      </span>
+     </button>
+     <button class="folder-link" data-folder="snoozed" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+       <circle cx="12" cy="12" r="8"></circle>
+       <path d="M12 7v5l3 2"></path>
+      </svg>
+      <span>Przypomnienia</span>
+     </button>
+     <section class="gmail-label-section">
+      <div class="gmail-label-heading">
+       <strong>Kategorie lokalne</strong>
+       <button class="text-button" id="local-category-add" type="button"
+        aria-label="Dodaj kategorię lokalną">+</button>
+      </div>
+      <div id="local-category-list"></div>
+     </section>
+     <section class="gmail-label-section hidden" id="gmail-label-section">
+      <div class="gmail-label-heading">
+       <strong>Etykiety Gmail</strong>
+       <button class="text-button" id="gmail-label-add" type="button" aria-label="Dodaj etykietę">+</button>
+      </div>
+      <div id="gmail-label-list"></div>
+      <p class="gmail-label-status" id="gmail-label-status"></p>
+      <button class="text-button hidden" id="gmail-label-more" type="button">Pobierz kolejne 50</button>
+      <button class="text-button hidden" id="gmail-label-rename" type="button">Zmień nazwę etykiety</button>
+      <button class="text-button hidden" id="gmail-label-retry" type="button">Odśwież etykiety</button>
+     </section>
+     <div class="folder-bottom">
+      <div class="storage-label">
+       <span>
+        Magazyn lokalny
+       </span>
+       <span>
+        12%
+       </span>
+      </div>
+      <div class="storage-meter">
+       <i>
+       </i>
+      </div>
+      <small>
+       Tryb offline zapisuje dane na tym urządzeniu.
+      </small>
+     </div>
+    </aside>
+    <section class="mail-list-pane" id="mail-list-pane">
+     <div class="list-heading">
+      <div class="list-heading-title">
+       <div>
+        <h1 id="folder-title">
+         Odebrane
+        </h1>
+       </div>
+       <button aria-label="Więcej opcji" class="icon-button compact" id="list-more">
+        ···
+       </button>
+      </div>
+      <div class="focus-tabs" id="focus-tabs">
+       <button class="focus-tab active" data-focus="focused">
+        Priorytetowe
+        <span class="focus-line">
+        </span>
+       </button>
+       <button class="focus-tab" data-focus="other">
+        Pozostałe
+       </button>
+      </div>
+      <div class="quick-filter-strip">
+       <button class="filter-scroll-button" id="filters-left" type="button"
+         aria-label="Przewiń filtry w lewo" aria-controls="quick-filters">‹</button>
+       <div aria-label="Szybkie filtry" class="quick-filters" id="quick-filters" tabindex="0">
+       </div>
+       <button class="filter-scroll-button" id="filters-right" type="button"
+         aria-label="Przewiń filtry w prawo" aria-controls="quick-filters">›</button>
+      </div>
+      <div class="list-tools">
+       <span id="thread-total">
+        8 wiadomości
+       </span>
+       <button
+         aria-label="Sortuj"
+         aria-expanded="false"
+         aria-controls="sort-menu"
+         class="icon-button compact"
+         id="sort-button"
+         title="Najnowsze na górze"
+       >
+        <svg viewBox="0 0 24 24">
+         <path d="M5 7h14M8 12h11m-8 5h8">
+         </path>
+        </svg>
+       </button>
+       <div class="sort-menu hidden" id="sort-menu" aria-label="Kolejność rozmów">
+        <button type="button" data-sort="newest">Najnowsze na górze</button>
+        <button type="button" data-sort="oldest">Najstarsze na górze</button>
+        <button type="button" data-sort="sender">Według nadawcy</button>
+        <button type="button" data-sort="subject">Według tematu</button>
+       </div>
+      </div>
+     </div>
+     <div class="bulk-toolbar" id="bulk-toolbar">
+      <label class="bulk-select-all">
+       <input id="bulk-select-all" type="checkbox">
+       Zaznacz widoczne
+      </label>
+      <span id="bulk-count" aria-live="polite"></span>
+      <button class="text-button hidden" id="bulk-clear" type="button">Wyczyść</button>
+      <button class="text-button hidden" id="bulk-delete" type="button">Usuń</button>
+      <progress class="hidden" id="bulk-progress" aria-label="Postęp usuwania"></progress>
+     </div>
+     <div aria-label="Lista wiadomości" class="thread-list" id="thread-list">
+     </div>
+     <div class="list-footer">
+      <span id="sync-label">
+       <i class="status-dot">
+       </i>
+       Wszystko zsynchronizowane
+      </span>
+      <button class="text-button hidden" id="offline-queue-button" type="button"></button>
+     </div>
+    </section>
+    <section class="reader-pane" id="reader-pane">
+     <div class="reader-empty" id="reader-empty">
+      <div class="empty-art">
+       <div class="empty-envelope">
+        <span>
+        </span>
+       </div>
+       <i class="spark spark-one">
+        ✦
+       </i>
+       <i class="spark spark-two">
+        ✧
+       </i>
+      </div>
+      <h2>
+       Wybierz wiadomość
+      </h2>
+      <p>
+       Twoja skrzynka jest gotowa. Otwórz wątek, aby przeczytać wiadomość.
+      </p>
+      <button class="primary-button" id="empty-compose">
+       <span class="button-plus">
+        ＋
+       </span>
+       Nowa wiadomość
+      </button>
+      <div class="empty-shortcuts">
+       <span>
+        <kbd>
+         Ctrl
+        </kbd>
+        <kbd>
+         N
+        </kbd>
+        nowa wiadomość
+       </span>
+       <span>
+        <kbd>
+         /
+        </kbd>
+        szukaj
+       </span>
+      </div>
+     </div>
+     <article class="reader-content hidden" id="reader-content">
+     </article>
+    </section>
+    <section class="calendar-pane hidden" id="calendar-pane">
+     <div class="calendar-header">
+      <div>
+       <span class="eyebrow">
+        TWÓJ CZAS
+       </span>
+       <h1 id="calendar-title">
+        Ten tydzień
+       </h1>
+       <p id="calendar-range">
+       </p>
+      </div>
+      <div class="calendar-actions">
+       <button class="today-button" id="today-button">
+        Dzisiaj
+       </button>
+       <div class="date-nav">
+        <button aria-label="Poprzedni tydzień" class="icon-button compact" id="calendar-prev">
+         ‹
+        </button>
+        <button aria-label="Następny tydzień" class="icon-button compact" id="calendar-next">
+         ›
+        </button>
+       </div>
+       <div class="view-switch">
+        <button class="active" data-calendar-view="week">
+         Tydzień
+        </button>
+        <button data-calendar-view="day">
+         Dzień
+        </button>
+        <button data-calendar-view="month">
+         Miesiąc
+        </button>
+       </div>
+       <button class="primary-button small" id="new-event-button">
+        ＋ Nowe wydarzenie
+       </button>
+      </div>
+     </div>
+     <div class="google-service-notice hidden" id="calendar-google-notice" role="status"></div>
+     <div class="calendar-board" id="calendar-board">
+     </div>
+    </section>
+    <section class="utility-pane hidden" id="utility-pane">
+    </section>
+   </main>
+   <div aria-live="polite" class="toast-region" id="toast-region">
+   </div>
+   <div class="modal-scrim hidden" id="compose-scrim">
+    <section
+      aria-labelledby="compose-title"
+      aria-modal="true"
+      class="compose-window"
+      role="dialog"
+    >
+     <header class="compose-header">
+      <div>
+       <span class="compose-icon">
+        ✉
+       </span>
+       <h2 id="compose-title">
+        Nowa wiadomość
+       </h2>
+      </div>
+      <button aria-label="Zamknij" class="icon-button compact" id="close-compose">
+       ×
+      </button>
+     </header>
+     <form id="compose-form">
+      <div class="compose-field compose-sender-field" id="compose-sender-field">
+       <span>Od</span>
+       <button id="compose-from" type="button" aria-label="Konto nadawcy"
+        aria-expanded="false" aria-controls="compose-from-options"></button>
+       <div id="compose-from-options" class="compose-from-options hidden"
+        aria-label="Konta nadawcy"></div>
+      </div>
+      <label class="compose-field">
+       <span>
+        Do
+       </span>
+       <input id="compose-to" name="to" placeholder="adres@firma.pl" required="" type="text"/>
+      </label>
+      <div class="contact-suggestions hidden" id="contact-suggestions" role="listbox"></div>
+      <label class="compose-field">
+       <span>DW</span>
+       <input id="compose-cc" name="cc" placeholder="Kopia · adresy oddziel przecinkami" type="text"/>
+      </label>
+      <div class="contact-suggestions hidden" id="cc-suggestions" role="listbox"></div>
+      <label class="compose-field">
+       <span>
+        Temat
+       </span>
+       <input id="compose-subject" name="subject" placeholder="Dodaj temat"/>
+      </label>
+      <label class="compose-body-label" for="compose-body">
+       Wiadomość
+      </label>
+      <textarea
+        id="compose-body"
+        name="body"
+        placeholder="Napisz wiadomość…"
+        rows="9"
+        ></textarea
+      >
+      <div class="compose-attachments">
+       <button class="text-button" id="compose-add-files" type="button">
+        ＋ Dodaj załączniki
+       </button>
+       <span>Możesz też przeciągnąć pliki do okna. Limit 20 MiB.</span>
+       <div aria-live="polite" id="compose-file-list"></div>
+       <p class="hidden" id="compose-file-warning" role="status"></p>
+      </div>
+      <div class="compose-footer">
+       <span class="compose-mode">
+        <i>
+        </i>
+       Wysyłka SMTP
+       </span>
+       <div>
+        <button class="text-button" id="schedule-compose" type="button">Zaplanuj</button>
+        <button class="text-button hidden" id="delete-draft" type="button">
+         Usuń szkic
+        </button>
+        <button class="text-button" id="save-draft" type="button">
+         Zapisz szkic
+        </button>
+        <button class="primary-button" type="submit">
+         <svg viewBox="0 0 24 24">
+          <path d="m3.5 11 17-7-6.5 16-3.1-6.4L3.5 11Z">
+          </path>
+          <path d="m11 13.6 4.1-4.1">
+          </path>
+         </svg>
+         Wyślij
+        </button>
+       </div>
+      </div>
+      <div class="schedule-panel hidden" id="schedule-panel">
+       <label>Data i godzina wysyłki <input id="schedule-time" type="datetime-local"></label>
+       <button class="text-button" id="schedule-confirm" type="button">Zaplanuj wysyłkę</button>
+      </div>
+     </form>
+    </section>
+   </div>
+   <div class="modal-scrim hidden" id="event-scrim">
+    <section
+      aria-labelledby="event-title-heading"
+      aria-modal="true"
+      class="event-window"
+      role="dialog"
+    >
+     <header class="compose-header">
+      <div>
+       <span class="event-icon">
+        ▦
+       </span>
+       <h2 id="event-title-heading">
+        Nowe wydarzenie
+       </h2>
+      </div>
+      <button aria-label="Zamknij" class="icon-button compact" id="close-event">
+       ×
+      </button>
+     </header>
+     <form id="event-form">
+      <label class="stacked-field">
+       <span>
+        Nazwa wydarzenia
+       </span>
+       <input id="event-title-input" placeholder="np. Przegląd projektu" required=""/>
+      </label>
+      <div class="event-form-row">
+       <div class="stacked-field">
+        <span>
+         Data
+        </span>
+        <div class="event-date-input">
+         <input aria-label="Data wydarzenia" id="event-date" required="" type="date"/>
+         <button aria-controls="event-date-picker" aria-expanded="false"
+                 class="event-date-toggle" id="event-date-toggle" type="button"
+                 aria-label="Wybierz dzień z kalendarza">▦</button>
+        </div>
+       </div>
+       <label class="stacked-field">
+        <span>
+         Godzina
+        </span>
+        <input id="event-time" required="" type="time" value="10:00"/>
+       </label>
+      </div>
+      <div class="event-date-tools">
+       <div aria-label="Szybki wybór daty" class="event-date-shortcuts">
+        <button data-event-day="0" type="button">Dzisiaj</button>
+        <button data-event-day="1" type="button">Jutro</button>
+        <button data-event-day="7" type="button">Za tydzień</button>
+       </div>
+       <div class="event-date-picker hidden" id="event-date-picker">
+        <div class="event-date-heading">
+         <button aria-label="Poprzedni miesiąc" id="event-date-prev" type="button">‹</button>
+         <strong aria-live="polite" id="event-date-month"></strong>
+         <button aria-label="Następny miesiąc" id="event-date-next" type="button">›</button>
+        </div>
+        <div aria-hidden="true" class="event-date-weekdays">
+         <span>Pn</span><span>Wt</span><span>Śr</span><span>Cz</span>
+         <span>Pt</span><span>So</span><span>Nd</span>
+        </div>
+        <div class="event-date-days" id="event-date-days"></div>
+       </div>
+      </div>
+      <label class="event-all-day">
+       <input id="event-all-day" type="checkbox">
+       Cały dzień
+      </label>
+      <div class="event-form-row">
+       <label class="stacked-field">
+        <span>Data zakończenia</span>
+        <input id="event-end-date" required type="date">
+       </label>
+       <label class="stacked-field">
+        <span>Godzina zakończenia</span>
+        <input id="event-end-time" required type="time">
+       </label>
+      </div>
+      <label class="stacked-field">
+       <span>
+        Miejsce
+       </span>
+       <input id="event-location" placeholder="Dodaj lokalizację"/>
+      </label>
+      <label class="stacked-field">
+       <span>
+        Opis
+       </span>
+       <textarea id="event-description" placeholder="Szczegóły spotkania" rows="3"></textarea>
+      </label>
+      <div class="event-form-row">
+       <label class="stacked-field">
+        <span>
+         Powtarzanie
+        </span>
+        <select id="event-recurrence">
+         <option value="">
+          Nie powtarzaj
+         </option>
+         <option value="FREQ=DAILY">
+          Codziennie
+         </option>
+         <option value="FREQ=WEEKLY">
+          Co tydzień
+         </option>
+         <option value="FREQ=MONTHLY">
+          Co miesiąc
+         </option>
+        </select>
+       </label>
+       <label class="stacked-field">
+        <span>
+         Przypomnienie
+        </span>
+        <select id="event-reminder">
+         <option value="">
+          Brak
+         </option>
+         <option value="5">
+          5 min wcześniej
+         </option>
+         <option value="10">
+          10 min wcześniej
+         </option>
+         <option selected="" value="15">
+          15 min wcześniej
+         </option>
+         <option value="30">
+          30 min wcześniej
+         </option>
+        </select>
+       </label>
+      </div>
+      <div class="event-form-actions">
+       <button class="text-button" id="cancel-event" type="button">
+        Anuluj
+       </button>
+       <button class="primary-button" type="submit">
+        Zapisz wydarzenie
+       </button>
+      </div>
+     </form>
+    </section>
+   </div>
+   <div class="modal-scrim hidden" id="event-details-scrim">
+    <section
+      aria-labelledby="event-details-title"
+      aria-modal="true"
+      class="event-window event-details-window"
+      role="dialog"
+    >
+     <header class="compose-header">
+      <div>
+       <span class="event-icon">
+        ▦
+       </span>
+       <h2 id="event-details-title">
+        Szczegóły wydarzenia
+       </h2>
+      </div>
+      <button aria-label="Zamknij" class="icon-button compact" id="close-event-details">
+       ×
+      </button>
+     </header>
+     <div class="event-details-body" id="event-details-body">
+     </div>
+    </section>
+   </div>
+  </div>
+  <div class="modal-scrim hidden" id="account-scrim">
+   <section aria-labelledby="account-title" aria-modal="true" class="compose-window" role="dialog">
+    <header class="compose-header">
+     <h2 id="account-title">Konta pocztowe</h2>
+     <button aria-label="Zamknij" class="icon-button compact" id="close-account" type="button">×</button>
+    </header>
+    <form id="account-form">
+     <div id="account-options"></div>
+     <div id="account-fields">
+      <label class="compose-field">
+       Adres e-mail
+       <input id="account-email" placeholder="ja@firma.pl" required type="email">
+      </label>
+      <div class="account-discovery">
+       <button class="text-button" id="discover-account" type="button">Wykryj ustawienia</button>
+       <small>Wpisz adres e-mail, aby uzupełnić serwery automatycznie.</small>
+      </div>
+      <div class="google-oauth hidden" id="google-oauth">
+       <p>Wykryto konto Gmail. Zaloguj się w przeglądarce Google.</p>
+       <button class="primary-button" id="google-login" type="button">Zaloguj przez Google</button>
+       <button class="text-button" id="google-manual" type="button">Użyj hasła aplikacji</button>
+       <small id="google-oauth-hint"></small>
+      </div>
+      <div id="account-manual-fields">
+       <button class="text-button hidden" id="google-back" type="button">Wróć do logowania Google</button>
+      <label class="compose-field">
+       Serwer IMAP
+       <input id="account-imap-host" placeholder="imap.firma.pl" required>
+      </label>
+      <label class="compose-field">
+       Port IMAP TLS
+       <input id="account-imap-port" required type="number" min="1" max="65535" value="993">
+      </label>
+      <label class="compose-field">
+       Serwer SMTP
+       <input id="account-smtp-host" placeholder="smtp.firma.pl" required>
+      </label>
+      <label class="compose-field">
+       Port SMTP
+       <input id="account-smtp-port" required type="number" min="1" max="65535" value="587">
+      </label>
+      <label class="compose-field">
+       Szyfrowanie SMTP
+       <select id="account-smtp-security">
+        <option value="starttls">STARTTLS</option>
+        <option value="tls">TLS od połączenia</option>
+       </select>
+      </label>
+      <label class="compose-field">
+       Hasło lub hasło aplikacji
+       <input autocomplete="current-password" id="account-password" required type="password">
+      </label>
+      </div>
+     </div>
+     <p id="account-result" role="status"></p>
+     <div class="compose-footer">
+      <span>Hasło trafia do systemowego pęku kluczy.</span>
+      <button class="primary-button" id="configure-account" type="submit">Połącz i synchronizuj</button>
+     </div>
+    </form>
+   </section>
+  </div>
+  <div class="modal-scrim hidden" id="contact-scrim">
+   <section aria-labelledby="contact-title" aria-modal="true" class="compose-window" role="dialog">
+    <header class="compose-header">
+     <h2 id="contact-title">Nowy kontakt</h2>
+     <button class="icon-button compact" id="contact-close" type="button" aria-label="Zamknij">×</button>
+    </header>
+    <form id="contact-form">
+     <label class="compose-field"><span>Imię</span>
+      <input id="contact-name" required maxlength="200">
+     </label>
+     <label class="compose-field"><span>E-mail</span>
+      <input id="contact-email" type="email" required>
+     </label>
+     <label class="compose-field"><span>Tel.</span>
+      <input id="contact-phone" type="tel">
+     </label>
+     <label class="compose-body-label" for="contact-notes">Notatki</label>
+     <textarea id="contact-notes" rows="3"></textarea>
+     <div class="compose-footer">
+      <button class="text-button hidden" id="contact-delete" type="button">Usuń kontakt</button>
+      <button class="primary-button" type="submit">Zapisz kontakt</button>
+     </div>
+    </form>
+   </section>
+  </div>
+  <div class="modal-scrim hidden" id="offline-queue-scrim">
+   <section aria-labelledby="offline-queue-title" aria-modal="true" class="compose-window" role="dialog">
+    <header class="compose-header">
+     <h2 id="offline-queue-title">Kolejka offline</h2>
+    </header>
+    <p id="offline-queue-description"></p>
+    <div class="compose-footer">
+     <button class="text-button hidden" id="offline-queue-discard" type="button">Odrzuć konflikty</button>
+     <button class="text-button" id="offline-queue-close" type="button">Zamknij</button>
+     <button class="primary-button" id="offline-queue-retry" type="button">Synchronizuj</button>
+    </div>
+   </section>
+  </div>
+  <div class="modal-scrim hidden" id="local-category-scrim">
+   <section aria-labelledby="local-category-title" aria-modal="true"
+    class="compose-window" role="dialog">
+    <header class="compose-header">
+     <h2 id="local-category-title">Nowa kategoria lokalna</h2>
+    </header>
+    <form id="local-category-form">
+     <label class="compose-body-label" for="local-category-name">Nazwa</label>
+     <input id="local-category-name" maxlength="60" required>
+     <label class="compose-body-label" for="local-category-color">Kolor</label>
+     <input id="local-category-color" type="color" value="#3974dc">
+     <div class="compose-footer">
+      <button class="text-button hidden" id="local-category-delete" type="button">
+       Usuń kategorię
+      </button>
+      <button class="text-button" id="local-category-cancel" type="button">Anuluj</button>
+      <button class="primary-button" type="submit">Zapisz</button>
+     </div>
+    </form>
+   </section>
+  </div>
+  <div class="modal-scrim hidden" id="reminder-scrim">
+   <section aria-labelledby="reminder-title" aria-modal="true"
+    class="compose-window" role="dialog">
+    <header class="compose-header">
+     <h2 id="reminder-title">Przypomnij o wiadomości</h2>
+    </header>
+    <form id="reminder-form">
+     <div class="reminder-presets">
+      <button class="text-button" data-reminder-preset="hour" type="button">Za godzinę</button>
+      <button class="text-button" data-reminder-preset="tomorrow" type="button">Jutro</button>
+      <button class="text-button" data-reminder-preset="monday" type="button">W poniedziałek</button>
+     </div>
+     <label class="compose-body-label" for="reminder-date">Termin</label>
+     <input id="reminder-date" type="datetime-local" required>
+     <div class="compose-footer">
+      <button class="text-button" id="reminder-remove" type="button">Usuń przypomnienie</button>
+      <button class="text-button" id="reminder-cancel" type="button">Anuluj</button>
+      <button class="primary-button" type="submit">Zapisz</button>
+     </div>
+    </form>
+   </section>
+  </div>
+  <div class="modal-scrim hidden" id="gmail-label-scrim">
+   <section aria-labelledby="gmail-label-title" aria-modal="true" class="compose-window" role="dialog">
+    <header class="compose-header">
+     <h2 id="gmail-label-title">Nowa etykieta</h2>
+    </header>
+    <form id="gmail-label-form">
+     <label class="compose-body-label" for="gmail-label-name">Nazwa etykiety</label>
+     <input id="gmail-label-name" maxlength="225" required>
+     <div class="compose-footer">
+      <button class="text-button" id="gmail-label-cancel" type="button">Anuluj</button>
+      <button class="primary-button" type="submit">Zapisz</button>
+     </div>
+    </form>
+   </section>
+  </div>
+  <div class="modal-scrim hidden" id="help-scrim">
+   <section class="help-window" role="dialog" aria-modal="true" aria-labelledby="help-title">
+    <header class="help-header">
+     <div>
+      <span class="help-eyebrow">GOSHAWK</span>
+      <h2 id="help-title">Centrum pomocy</h2>
+     </div>
+     <button class="text-button" id="help-close" type="button">Zamknij</button>
+    </header>
+    <div class="help-search">
+     <label for="help-query">Szukaj w pomocy</label>
+     <input id="help-query" type="search" placeholder="Np. synchronizacja lub skróty">
+    </div>
+    <div class="help-content" id="help-content">
+     <details class="help-topic" open>
+      <summary>Pierwsze kroki</summary>
+      <p>Dodaj konto z menu inicjałów w prawym górnym rogu. Dla Gmail wybierz
+       logowanie Google. Dla pozostałych kont użyj wykrywania ustawień IMAP i SMTP.</p>
+      <p>Przełączaj konta w tym samym menu. Foldery i wiadomości wybranego konta
+       pojawią się w panelu poczty.</p>
+      <button class="text-button help-action" data-help-action="accounts" type="button">
+       Zarządzaj kontami
+      </button>
+     </details>
+     <details class="help-topic">
+      <summary>Skróty klawiaturowe</summary>
+      <dl class="help-shortcuts">
+       <div><dt><kbd>Ctrl</kbd> + <kbd>N</kbd></dt><dd>Nowa wiadomość</dd></div>
+       <div><dt><kbd>R</kbd></dt><dd>Odpowiedz</dd></div>
+       <div><dt><kbd>Shift</kbd> + <kbd>R</kbd></dt><dd>Odpowiedz wszystkim</dd></div>
+       <div><dt><kbd>U</kbd></dt><dd>Oznacz jako nieprzeczytane</dd></div>
+       <div><dt><kbd>Delete</kbd></dt><dd>Przenieś do Kosza</dd></div>
+       <div><dt><kbd>/</kbd></dt><dd>Przejdź do wyszukiwania</dd></div>
+       <div><dt><kbd>↑</kbd> / <kbd>↓</kbd> lub <kbd>J</kbd> / <kbd>K</kbd></dt>
+        <dd>Przejdź między rozmowami</dd></div>
+       <div><dt><kbd>Esc</kbd></dt><dd>Zamknij otwarte okno lub menu</dd></div>
+      </dl>
+     </details>
+     <details class="help-topic">
+      <summary>Synchronizacja i problemy z pocztą</summary>
+      <p>Użyj przycisku odświeżania na górnym pasku. W ustawieniach
+       synchronizacji możesz sprawdzić połączenie odbierania i wysyłania oraz stan IDLE.</p>
+      <p>Jeśli logowanie nie działa, otwórz zarządzanie kontami i połącz konto
+       ponownie. W razie problemów sprawdź połączenie internetowe.</p>
+      <button class="text-button help-action" data-help-action="settings" type="button">
+       Otwórz ustawienia
+      </button>
+     </details>
+     <details class="help-topic">
+      <summary>Załączniki i wyszukiwanie</summary>
+      <p>Przy PDF i obsługiwanych obrazach wybierz Podgląd, aby otworzyć plik
+       w pamięci. Zapisz pozwala wybrać miejsce na dysku.</p>
+      <p>Wpisz frazę w wyszukiwarce i wybierz Cała skrzynka, aby wyszukać
+       wiadomości na serwerze. Starszą pocztę możesz też wczytać na końcu listy.</p>
+     </details>
+     <details class="help-topic">
+      <summary>Kalendarz, kontakty i prywatność</summary>
+      <p>Wybierz Kalendarz lub Kontakty na lewym pasku. Synchronizacja
+       kalendarza i kontaktów Google wymaga ponownego udzielenia zgody
+       po zmianie uprawnień.</p>
+      <p>Poświadczenia trafiają do systemowego pęku kluczy, a lokalne bazy
+       są szyfrowane. Podgląd załączników nie zapisuje ich celowo na dysku.
+       System może używać swapu.</p>
+     </details>
+     <p class="help-no-results hidden" id="help-no-results">Brak pasujących tematów.</p>
+    </div>
+    <footer class="help-build">
+     <span id="help-build-identifier">Goshawk build: …</span>
+    </footer>
+   </section>
+  </div>
+  <div class="modal-scrim hidden" id="attachment-preview-scrim">
+   <section class="preview-window" role="dialog" aria-modal="true" aria-labelledby="preview-title">
+    <header class="preview-toolbar">
+     <h2 id="preview-title">Podgląd załącznika</h2>
+     <button class="text-button" id="preview-close" type="button">Zamknij</button>
+    </header>
+    <div class="preview-controls">
+     <button class="text-button" id="preview-prev" type="button">Poprzednia</button>
+     <span id="preview-page-label" aria-live="polite"></span>
+     <button class="text-button" id="preview-next" type="button">Następna</button>
+     <button class="text-button" id="preview-zoom-out" type="button" aria-label="Pomniejsz">−</button>
+     <button class="text-button" id="preview-zoom-in" type="button" aria-label="Powiększ">+</button>
+    </div>
+    <div class="preview-viewport">
+     <p id="preview-status" role="status"></p>
+     <img id="preview-image" alt="Podgląd załącznika" hidden>
+    </div>
+   </section>
+  </div>
+  <div class="modal-scrim hidden" id="trash-confirm-scrim">
+   <section aria-labelledby="trash-confirm-title" aria-modal="true" class="compose-window" role="dialog">
+    <header class="compose-header">
+     <h2 id="trash-confirm-title">Usunąć wiadomość z Kosza?</h2>
+    </header>
+    <p class="trash-confirm-text">
+     Wiadomość zostanie usunięta z Kosza na serwerze. Tej operacji nie można cofnąć.
+    </p>
+    <div class="compose-footer">
+     <button class="text-button" id="trash-cancel" type="button">Anuluj</button>
+     <button class="primary-button" id="trash-confirm" type="button">Usuń z Kosza</button>
+    </div>
+   </section>
+  </div>
+  <script src="./contacts.js"></script>
+  <script src="./app.js">
+  </script>
+ </body>
+</html>

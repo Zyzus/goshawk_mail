@@ -1,0 +1,74 @@
+# Maintainer: Goshawk contributors
+#
+# Builds the Tauri v2 / WebKitGTK 4.1 desktop client for CachyOS and Arch Linux.
+#
+# Default source: the public main branch. Pin a release tag before AUR publication.
+# To test the package against the current local checkout instead:
+#   GOSHAWK_GIT_SOURCE="git+file://$(git rev-parse --show-toplevel)" makepkg -f
+# The default Git source contains only committed files.
+
+pkgname=goshawk-mail
+_binname=goshawk
+_appid=io.github.zyzus.goshawk
+pkgver=0.1.0
+pkgrel=2
+pkgdesc='Native Linux mail and calendar client with a modern three-pane Tauri/WebKitGTK interface'
+arch=('x86_64')
+url='https://github.com/Zyzus/goshaw_mail'
+license=('MIT' 'Apache-2.0')
+depends=(
+  'cairo' 'curl' 'dbus' 'gcc-libs' 'gdk-pixbuf2' 'glib2' 'glibc' 'gtk3'
+  'hicolor-icon-theme' 'libsecret' 'libsoup3' 'openssl' 'pango' 'poppler-glib' 'webkit2gtk-4.1' 'xdg-utils'
+)
+makedepends=('cargo' 'git' 'pkgconf')
+optdepends=(
+  'gnome-keyring: Secret Service provider for stored account credentials'
+  'kwallet: Secret Service provider on KDE Plasma'
+  'notification-daemon: D-Bus desktop notification service'
+)
+options=('!lto' '!debug')
+# VCS source is fetched by Git. Pin a tag or commit for release packaging.
+_git_source="${GOSHAWK_GIT_SOURCE:-git+${url}.git#branch=main}"
+if [[ -n "${GOSHAWK_LOCAL_SOURCE:-}" ]]; then
+  # Budowanie lokalne obejmuje również niezatwierdzone zmiany.
+  source=()
+  sha256sums=()
+else
+  source=("${pkgname}::${_git_source}")
+  sha256sums=('SKIP')
+fi
+
+_project_dir() {
+  printf '%s\n' "${GOSHAWK_LOCAL_SOURCE:-$srcdir/$pkgname}"
+}
+
+prepare() {
+  cd "$(_project_dir)"
+  if [[ -z "${GOSHAWK_LOCAL_SOURCE:-}" ]]; then
+    cargo fetch --locked --target "$(rustc --print host-tuple)"
+  fi
+}
+
+build() {
+  cd "$(_project_dir)"
+  export CARGO_TARGET_DIR="$PWD/target"
+  if [[ -z "${GOSHAWK_BUILD_STAMP:-}" && -z "${SOURCE_DATE_EPOCH:-}" ]]; then
+    GOSHAWK_BUILD_STAMP="$(date -u +%Y%m%d.%H%M%S)"
+    export GOSHAWK_BUILD_STAMP
+  fi
+  cargo build --frozen --release --features custom-protocol
+}
+
+package() {
+  cd "$(_project_dir)"
+  install -Dm755 "target/release/${_binname}" "${pkgdir}/usr/bin/${_binname}"
+  install -Dm755 "target/release/goshawk-background" "${pkgdir}/usr/bin/goshawk-background"
+  install -Dm644 "packaging/${_appid}.desktop" "${pkgdir}/usr/share/applications/${_appid}.desktop"
+  install -Dm644 \
+    "icons/${_binname}.png" \
+    "${pkgdir}/usr/share/icons/hicolor/256x256/apps/${_binname}.png"
+  install -Dm644 \
+    "icons/${_binname}.svg" \
+    "${pkgdir}/usr/share/icons/hicolor/scalable/apps/${_binname}.svg"
+  install -Dm644 LICENSE-MIT LICENSE-APACHE -t "${pkgdir}/usr/share/licenses/${pkgname}/"
+}

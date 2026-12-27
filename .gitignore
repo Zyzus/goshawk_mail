@@ -1,0 +1,36 @@
+/target/
+/dist/
+/node_modules/
+/gen/schemas/
+/.preview/
+/.preview_test/
+/packaging/arch/src/
+/packaging/arch/pkg/
+/packaging/arch/goshawk-mail/
+/packaging/arch/*.pkg.tar.*
+/packaging/debian/build/
+/README_WORKSPACE.md
+
+# Dane lokalne i sekrety
+/data/
+/test-data/
+*.sqlite*
+*.db
+*.db-shm
+*.db-wal
+.env
+.env.*
+!.env.example
+/secrets/
+*.secret
+*.pem
+*.key
+
+# Pliki tymczasowe
+*.tmp
+*.temp
+*.swp
+*.swo
+*.bak
+*.log
+.DS_Store

@@ -1,0 +1,36 @@
+pkgbase = goshawk-mail
+	pkgdesc = Native Linux mail and calendar client with a modern three-pane Tauri/WebKitGTK interface
+	pkgver = 0.1.0
+	pkgrel = 2
+	url = https://github.com/Zyzus/goshaw_mail
+	arch = x86_64
+	license = MIT
+	license = Apache-2.0
+	makedepends = cargo
+	makedepends = git
+	makedepends = pkgconf
+	depends = cairo
+	depends = curl
+	depends = dbus
+	depends = gcc-libs
+	depends = gdk-pixbuf2
+	depends = glib2
+	depends = glibc
+	depends = gtk3
+	depends = hicolor-icon-theme
+	depends = libsecret
+	depends = libsoup3
+	depends = openssl
+	depends = pango
+	depends = poppler-glib
+	depends = webkit2gtk-4.1
+	depends = xdg-utils
+	optdepends = gnome-keyring: Secret Service provider for stored account credentials
+	optdepends = kwallet: Secret Service provider on KDE Plasma
+	optdepends = notification-daemon: D-Bus desktop notification service
+	options = !lto
+	options = !debug
+	source = goshawk-mail::git+https://github.com/Zyzus/goshaw_mail.git#branch=main
+	sha256sums = SKIP
+
+pkgname = goshawk-mail

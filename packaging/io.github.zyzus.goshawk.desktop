@@ -1,0 +1,16 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Goshawk
+GenericName=Klient poczty i kalendarza
+GenericName[en]=Mail and calendar client
+Comment=Natywny klient poczty i kalendarza dla Linuxa
+Comment[en]=Native Linux mail and calendar client
+Exec=goshawk
+TryExec=goshawk
+Icon=goshawk
+Terminal=false
+Categories=Office;Email;Calendar;
+StartupNotify=true
+StartupWMClass=goshawk
+Keywords=mail;email;calendar;poczta;kalendarz;

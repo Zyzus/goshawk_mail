@@ -1,0 +1,14 @@
+Package: goshawk-mail
+Version: @VERSION@
+Architecture: @ARCH@
+Maintainer: Goshawk contributors <zyzus@users.noreply.github.com>
+Section: mail
+Priority: optional
+Homepage: https://github.com/Zyzus/goshaw_mail
+Depends: @DEPENDS@
+Recommends: gnome-keyring | kwalletmanager | keepassxc, notification-daemon | xfce4-notifyd | plasma-workspace | gnome-shell
+Installed-Size: @SIZE@
+Description: Native Linux mail and calendar client with a modern three-pane interface
+ Native Rust + Tauri v2 + WebKitGTK 4.1 desktop client with an offline demo
+ account, SQLite FTS5 search, conversations, categories, attachment metadata
+ and a day/week/month calendar with RSVP. IMAP/SMTP account support is available.

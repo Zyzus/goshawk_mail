@@ -1,0 +1,21 @@
+[package]
+name = "imap"
+version = "2.4.1"
+edition = "2018"
+license = "Apache-2.0/MIT"
+description = "IMAP client for Rust, with Goshawk EXAMINE compatibility fix"
+repository = "https://github.com/jonhoo/rust-imap"
+
+[features]
+default = ["tls"]
+tls = ["native-tls"]
+
+[dependencies]
+native-tls = { version = "0.2.2", optional = true }
+regex = "1.0"
+bufstream = "0.1"
+imap-proto = "0.10.0"
+nom = "5.0"
+base64 = "0.13"
+chrono = "0.4"
+lazy_static = "1.4"
