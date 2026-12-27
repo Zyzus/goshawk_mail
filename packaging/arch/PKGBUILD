@@ -14,7 +14,7 @@ pkgver=0.1.0
 pkgrel=2
 pkgdesc='Native Linux mail and calendar client with a modern three-pane Tauri/WebKitGTK interface'
 arch=('x86_64')
-url='https://github.com/Zyzus/goshaw_mail'
+url='https://github.com/Zyzus/goshawk_mail'
 license=('MIT' 'Apache-2.0')
 depends=(
   'cairo' 'curl' 'dbus' 'gcc-libs' 'gdk-pixbuf2' 'glib2' 'glibc' 'gtk3'

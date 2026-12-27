@@ -7,7 +7,7 @@ authors = ["Goshawk contributors"]
 edition = "2021"
 license = "MIT OR Apache-2.0"
 publish = false
-repository = "https://github.com/Zyzus/goshaw_mail"
+repository = "https://github.com/Zyzus/goshawk_mail"
 rust-version = "1.92"
 
 [build-dependencies]

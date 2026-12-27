@@ -1,6 +1,6 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: goshawk
-Source: https://github.com/Zyzus/goshaw_mail
+Source: https://github.com/Zyzus/goshawk_mail
 
 Files: *
 Copyright: 2026 Goshawk contributors

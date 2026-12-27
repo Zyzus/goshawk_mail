@@ -4,7 +4,7 @@ Architecture: @ARCH@
 Maintainer: Goshawk contributors <zyzus@users.noreply.github.com>
 Section: mail
 Priority: optional
-Homepage: https://github.com/Zyzus/goshaw_mail
+Homepage: https://github.com/Zyzus/goshawk_mail
 Depends: @DEPENDS@
 Recommends: gnome-keyring | kwalletmanager | keepassxc, notification-daemon | xfce4-notifyd | plasma-workspace | gnome-shell
 Installed-Size: @SIZE@

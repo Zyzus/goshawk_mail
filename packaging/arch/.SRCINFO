@@ -2,7 +2,7 @@ pkgbase = goshawk-mail
 	pkgdesc = Native Linux mail and calendar client with a modern three-pane Tauri/WebKitGTK interface
 	pkgver = 0.1.0
 	pkgrel = 2
-	url = https://github.com/Zyzus/goshaw_mail
+	url = https://github.com/Zyzus/goshawk_mail
 	arch = x86_64
 	license = MIT
 	license = Apache-2.0
@@ -30,7 +30,7 @@ pkgbase = goshawk-mail
 	optdepends = notification-daemon: D-Bus desktop notification service
 	options = !lto
 	options = !debug
-	source = goshawk-mail::git+https://github.com/Zyzus/goshaw_mail.git#branch=main
+	source = goshawk-mail::git+https://github.com/Zyzus/goshawk_mail.git#branch=main
 	sha256sums = SKIP
 
 pkgname = goshawk-mail

@@ -5,7 +5,7 @@ Version:        %{goshawk_version}
 Release:        1%{?dist}
 Summary:        Desktop mail and calendar client
 License:        MIT OR Apache-2.0
-URL:            https://github.com/Zyzus/goshaw_mail
+URL:            https://github.com/Zyzus/goshawk_mail
 Requires:       hicolor-icon-theme
 Requires:       xdg-utils
 
