@@ -17,7 +17,7 @@ const state = {
   backgroundPreferences: null,
   offlineQueue: {pending: 0, blocked: 0, error: null},
   folder: "inbox",
-  focus: "focused",
+  focus: "general",
   threads: [],
   sortOrder: readPreference("goshawk-mail-sort", "newest"),
   history: {folder: null, available: false, loading: false, error: false},
@@ -752,7 +752,7 @@ function showAccountDialog() {
     }
     for (const [command, title, prompt] of [
       ["clear_account_cache", "Wyczyść cache",
-       "Usunąć lokalną kopię wraz z kategoriami i przypomnieniami? Poczta na serwerze pozostanie."],
+       "Usunąć lokalną kopię wraz z priorytetami, kategoriami i przypomnieniami? Poczta na serwerze pozostanie."],
       ["remove_account", "Usuń konto", "Usunąć konto i jego lokalne dane z Goshawk?"],
     ]) {
       const action = document.createElement("button");
@@ -1058,7 +1058,7 @@ async function refreshAccount() {
   $("#gmail-label-more").classList.add("hidden");
   renderGmailLabels();
   state.folder = "inbox";
-  state.focus = "focused";
+  state.focus = "general";
   state.query = "";
   $("#search-input").value = "";
   syncCounts(data.folders);
@@ -1484,9 +1484,9 @@ async function initialize() {
 }
 
 function currentFocusFilter() {
-  if (state.folder !== "inbox" || state.query.trim())
+  if (state.folder !== "inbox" || state.remoteSearch)
     return null;
-  return state.focus === "focused";
+  return state.focus === "focused" ? true : null;
 }
 
 async function loadThreads(keepSelection = true) {
@@ -1647,7 +1647,12 @@ function renderThreads() {
     : folderNames[state.folder] || "Odebrane";
   $("#thread-total").textContent =
       `${state.threads.length} ${state.threads.length === 1 ? "konwersacja" : "konwersacji"}`;
-  $("#focus-tabs").classList.toggle("hidden", state.folder !== "inbox");
+  $("#focus-tabs").classList.toggle("hidden", state.folder !== "inbox" || !!state.remoteSearch);
+  $$(".focus-tab").forEach((button) => {
+    const active = button.dataset.focus === state.focus;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
   renderQuickFilters();
   renderBulkToolbar();
   if (!state.threads.length) {
@@ -1713,7 +1718,12 @@ function renderThreads() {
                 safeText(thread.received_at)}">${safeText(time)}</time></div>
         <div class="thread-subject">${safeText(thread.subject)}</div>
         <div class="thread-preview">${safeText(thread.preview)}</div>
-        <div class="thread-meta">${thread.accountEmail
+        <div class="thread-meta">${thread.folder === "inbox" && !state.remoteSearch
+          ? `<button type="button" class="priority-toggle" data-priority-thread="${safeText(thread.id)}"
+               aria-pressed="${Boolean(thread.focused)}"
+               title="${thread.focused ? "Usuń z priorytetowych" : "Dodaj do priorytetowych"}">
+               ${thread.focused ? "★" : "☆"}</button>`
+          : ""}${thread.accountEmail
           ? `<span class="thread-tag">${safeText(thread.accountEmail)}</span>` : ""}${movePending ? '<span class="thread-tag">W kolejce</span>' : ""}${
                 thread.unread ? '<i class="unread-dot" title="Nieprzeczytana"></i>' :
                                 ""}${attachmentMarkup}${
@@ -1925,12 +1935,17 @@ function closeSortMenu() {
   $("#sort-button").setAttribute("aria-expanded", "false");
 }
 
+function closeListMoreMenu() {
+  $("#list-more-menu").classList.add("hidden");
+  $("#list-more").setAttribute("aria-expanded", "false");
+}
+
 function conversationVersion(id) {
   const thread = state.threads.find((item) => item.id === id);
   if (!thread) return null;
   return JSON.stringify([
     thread.folder, thread.received_at, thread.subject, thread.preview,
-    thread.unread, thread.flagged, thread.message_count, thread.conversation_count,
+    thread.unread, thread.flagged, thread.focused, thread.message_count, thread.conversation_count,
     thread.attachments, thread.categories,
   ]);
 }
@@ -2354,6 +2369,9 @@ function renderReader(conversation) {
     flag: icon([
       "M6 21V4 M6 5l6-2 7 3-3 4 3 4-7-3-6 2",
     ]),
+    priority: icon([
+      "M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2-4.5-4.4 6.2-.9Z",
+    ]),
     markUnread: [
       '<svg viewBox="0 0 24 24">',
       '<path d="M3 8l3-3h11l3 3v10l-3 2H6l-3-3Z M3 9l8 5 8-5"></path>',
@@ -2388,6 +2406,11 @@ function renderReader(conversation) {
     }),
   ];
   if (thread.folder === "inbox") {
+    actionMarkup.push(actionButton(
+        "priority",
+        thread.focused ? "Usuń z priorytetowych" : "Dodaj do priorytetowych",
+        actionIcons.priority,
+        {pressed: thread.focused}));
     actionMarkup.push(actionButton("remind", "Przypomnij później", icon(["M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18", "M12 7v5l3 2"])));
   }
   if (messages.length > 1) {
@@ -2410,8 +2433,7 @@ function renderReader(conversation) {
         <button type="button" data-move-folder="deleted">Kosz</button>
       </details>` : ""}
     <div class="message-wrap"><div class="message-subject-row"><div><h2 class="message-subject">${
-      safeText(thread.subject)}</h2><span class="message-label ${
-      thread.focused ? "priority" : ""}">${thread.focused ? "Priorytetowe" : "Pozostałe"} · ${
+      safeText(thread.subject)}</h2><span class="message-label ${thread.focused ? "priority" : ""}">${thread.focused ? "Priorytetowe · " : ""}${
       messages.length} ${messages.length === 1 ? "wiadomość" : "wiadomości"}</span>${
       state.online && messages.length > 1
         ? `<span class="message-label">Akcje obejmują bieżący folder (${thread.message_count})</span>`
@@ -2570,6 +2592,20 @@ async function syncFolderCounts() {
 
 const handleReaderAction = guarded(readerAction, "Akcja na wiadomości nie powiodła się");
 
+async function setThreadPriority(id) {
+  const item = state.threads.find((thread) => thread.id === id);
+  if (item?.accountId && item.accountId !== state.account?.id) {
+    await selectThread(id, false);
+  }
+  const sourceId = item?.sourceId || id;
+  const priority = !(item?.focused ?? state.currentConversation?.thread.focused);
+  await call("set_local_priority", {id: sourceId, priority});
+  conversationCache.clear();
+  state.readerVersion = null;
+  await loadThreads();
+  toast(priority ? "Dodano do priorytetowych" : "Usunięto z priorytetowych");
+}
+
 async function readerAction(action, thread) {
   if (thread.id.startsWith("gmail-") && ["archive", "delete"].includes(action)) {
     toast("Otwórz folder pocztowy, aby przenieść lub usunąć wiadomość.", "error");
@@ -2577,6 +2613,10 @@ async function readerAction(action, thread) {
   }
   if (action === "remind") {
     openReminder(thread.id);
+    return;
+  }
+  if (action === "priority") {
+    await setThreadPriority(thread.id);
     return;
   }
   if (["reply", "reply-all", "forward"].includes(action)) {
@@ -4524,6 +4564,12 @@ function bindEvents() {
     if (nearBottom && !state.history.error && state.history.available) loadOlderMail();
   });
   $("#thread-list").addEventListener("click", (event) => {
+    const priority = event.target.closest("[data-priority-thread]");
+    if (priority) {
+      guarded(setThreadPriority, "Nie udało się zmienić priorytetu")(
+        priority.dataset.priorityThread);
+      return;
+    }
     const check = event.target.closest("[data-check-thread]");
     if (check) {
       checkThread(check.dataset.checkThread, check.checked, event.shiftKey);
@@ -4534,6 +4580,7 @@ function bindEvents() {
       openThread(card.dataset.id);
   });
   $("#thread-list").addEventListener("keydown", (event) => {
+    if (event.target.closest("[data-priority-thread]")) return;
     const card = event.target.closest(".thread-card");
     if (event.target.closest("[data-check-thread]")) return;
     if (card && (event.key === "Enter" || event.key === " ")) {
@@ -4673,7 +4720,39 @@ function bindEvents() {
       discoverAccount();
     }
   });
-  $("#list-more").addEventListener("click", () => toast("Widok skrzynki demo"));
+  $("#list-more").addEventListener("click", () => {
+    const menu = $("#list-more-menu");
+    const opening = menu.classList.contains("hidden");
+    closeListMoreMenu();
+    closeSortMenu();
+    if (!opening) return;
+
+    const selectButton = menu.querySelector('[data-list-action="select"]');
+    const bulkToolbar = $("#bulk-toolbar");
+    selectButton.disabled = $("#bulk-select-all").disabled ||
+      bulkToolbar.classList.contains("hidden");
+    menu.classList.remove("hidden");
+    $("#list-more").setAttribute("aria-expanded", "true");
+    menu.querySelector("button")?.focus();
+  });
+  $("#list-more-menu").addEventListener("click", (event) => {
+    const button = event.target.closest("[data-list-action]");
+    if (!button || button.disabled) return;
+
+    closeListMoreMenu();
+    if (button.dataset.listAction === "sync") {
+      $("#sync-button").click();
+    } else if (button.dataset.listAction === "sort") {
+      $("#sort-button").click();
+    } else if (button.dataset.listAction === "select") {
+      const selectAll = $("#bulk-select-all");
+      if (!selectAll.checked) selectAll.click();
+      $("#list-more").focus();
+    }
+  });
+  document.addEventListener("click", (event) => {
+    if (!event.target.closest(".list-more-control")) closeListMoreMenu();
+  });
   const filterStrip = $("#quick-filters");
   filterStrip.addEventListener("scroll", updateFilterScroll);
   filterStrip.addEventListener("wheel", (event) => {
@@ -4718,7 +4797,7 @@ function bindEvents() {
     $("#sort-button").focus();
   });
   document.addEventListener("click", (event) => {
-    if (!event.target.closest(".list-tools")) closeSortMenu();
+    if (!event.target.closest(".list-tools, .list-more-control")) closeSortMenu();
   });
   $("#empty-compose").addEventListener("click", () => openComposer());
   $("#compose-sidebar").addEventListener("click", () => openComposer());
@@ -4872,7 +4951,11 @@ function bindEvents() {
     const active = document.activeElement;
     const editing = isEditingTarget(active);
     if (event.key === "Escape") {
-      if (!$("#sort-menu").classList.contains("hidden")) {
+      if (!$("#list-more-menu").classList.contains("hidden")) {
+        closeListMoreMenu();
+        $("#list-more").focus();
+      }
+      else if (!$("#sort-menu").classList.contains("hidden")) {
         closeSortMenu();
         $("#sort-button").focus();
       }

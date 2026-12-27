@@ -190,6 +190,9 @@ fn initialize_with_mode(path: &Path, seed: bool) -> Result<(), String> {
                 category_id TEXT NOT NULL REFERENCES local_categories(id) ON DELETE CASCADE,
                 PRIMARY KEY (thread_id, category_id)
             );
+            CREATE TABLE IF NOT EXISTS local_priorities (
+                message_key TEXT PRIMARY KEY
+            );
             CREATE TABLE IF NOT EXISTS mail_reminders (
                 thread_id TEXT PRIMARY KEY,
                 due_at INTEGER NOT NULL,

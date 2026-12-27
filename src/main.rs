@@ -295,7 +295,7 @@ fn bootstrap_data(accounts: &Accounts) -> Result<BootstrapData, String> {
             &accounts.active_cache_path()?,
             "inbox",
             "",
-            Some(true),
+            None,
             MailQuickFilters::default(),
         )?
     } else {
@@ -541,17 +541,19 @@ async fn authorize_google(
         .into_iter()
         .find(|account| account.email.eq_ignore_ascii_case(&email));
     let settings = state.accounts.settings()?;
-    let (client_id, client_secret) = if let Some((id, secret)) =
-        google_oauth::client_configuration()
-    {
-        (id, secret)
-    } else {
-        let saved = settings.accounts.iter().find(|account| account.google_oauth)
-            .ok_or("Logowanie Google wymaga konfiguracji klienta OAuth w wydaniu Goshawk.")?;
-        let configuration = google_oauth::saved_client_configuration(&saved.id)?;
-        google_oauth::save_client_configuration(&configuration.0, configuration.1.as_deref())?;
-        configuration
-    };
+    let (client_id, client_secret) =
+        if let Some((id, secret)) = google_oauth::client_configuration() {
+            (id, secret)
+        } else {
+            let saved = settings
+                .accounts
+                .iter()
+                .find(|account| account.google_oauth)
+                .ok_or("Logowanie Google wymaga konfiguracji klienta OAuth w wydaniu Goshawk.")?;
+            let configuration = google_oauth::saved_client_configuration(&saved.id)?;
+            google_oauth::save_client_configuration(&configuration.0, configuration.1.as_deref())?;
+            configuration
+        };
     let config = AccountConfig {
         id: existing
             .as_ref()
@@ -1074,8 +1076,25 @@ fn list_with_tools(
         "snoozed" => "inbox",
         _ => folder,
     };
-    let threads = provider.list_threads(source_folder, query, focused, &filters)?;
-    mail_tools::prepare_threads(path, threads, folder, local_category.as_deref())
+    let threads = provider.list_threads(source_folder, query, None, &filters)?;
+    let mut threads =
+        mail_tools::prepare_threads(path, threads, folder, local_category.as_deref())?;
+    if folder == "inbox" {
+        if let Some(priority) = focused {
+            threads.retain(|thread| thread.focused == priority);
+        }
+    }
+    Ok(threads)
+}
+
+#[tauri::command]
+async fn set_local_priority(
+    state: State<'_, AppState>,
+    id: String,
+    priority: bool,
+) -> Result<(), String> {
+    let path = state.accounts.active_cache_path()?;
+    blocking(move || mail_tools::set_priority(&path, &id, priority)).await
 }
 
 #[tauri::command]
@@ -2084,6 +2103,7 @@ fn main() {
             get_sync_status,
             set_sync_preferences,
             list_threads,
+            set_local_priority,
             unified_inbox,
             search_cached,
             history_available,

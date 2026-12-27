@@ -1,7 +1,7 @@
 mod adapters;
 mod demo;
 mod imap;
-mod threads;
+pub(crate) mod threads;
 
 #[allow(unused_imports)]
 pub use adapters::GraphProvider;

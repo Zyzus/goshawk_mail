@@ -2,7 +2,84 @@
 
 use crate::providers::{MailCategory, MailThread};
 use rusqlite::{params, Connection};
+use std::collections::HashSet;
 use std::path::Path;
+
+fn priority_keys(id: &str, identities: &std::collections::HashMap<String, String>) -> Vec<String> {
+    let mut keys = vec![format!("local:{id}")];
+    if let Some(message_id) = identities.get(id).filter(|value| !value.is_empty()) {
+        keys.push(format!("message:{message_id}"));
+    }
+    keys
+}
+
+pub fn set_priority(path: &Path, id: &str, priority: bool) -> Result<(), String> {
+    let mut connection = crate::storage::open(path)?;
+    let in_inbox: bool = connection
+        .query_row(
+            "SELECT EXISTS(SELECT 1 FROM threads WHERE id = ?1 AND folder = 'inbox')",
+            [id],
+            |row| row.get(0),
+        )
+        .map_err(|error| error.to_string())?;
+    if !in_inbox {
+        return Err("Rozmowa nie znajduje się w Odebranych.".into());
+    }
+    let groups = crate::providers::threads::groups(&connection)?;
+    let identities = crate::providers::threads::identities(&connection)?;
+    let members = groups
+        .get(id)
+        .map(|group| group.to_vec())
+        .unwrap_or_else(|| vec![id.to_owned()]);
+    let transaction = connection
+        .transaction()
+        .map_err(|error| error.to_string())?;
+    for member in members {
+        for key in priority_keys(&member, &identities) {
+            if priority {
+                transaction
+                    .execute("INSERT OR IGNORE INTO local_priorities VALUES (?1)", [key])
+                    .map_err(|error| error.to_string())?;
+            } else {
+                transaction
+                    .execute("DELETE FROM local_priorities WHERE message_key = ?1", [key])
+                    .map_err(|error| error.to_string())?;
+            }
+        }
+    }
+    transaction.commit().map_err(|error| error.to_string())
+}
+
+fn decorate_priorities(connection: &Connection, threads: &mut [MailThread]) -> Result<(), String> {
+    let mut statement = connection
+        .prepare("SELECT message_key FROM local_priorities")
+        .map_err(|error| error.to_string())?;
+    let priorities = statement
+        .query_map([], |row| row.get::<_, String>(0))
+        .map_err(|error| error.to_string())?
+        .collect::<Result<HashSet<_>, _>>()
+        .map_err(|error| error.to_string())?;
+    if priorities.is_empty() {
+        for thread in threads {
+            thread.focused = false;
+        }
+        return Ok(());
+    }
+
+    let groups = crate::providers::threads::groups(connection)?;
+    let identities = crate::providers::threads::identities(connection)?;
+    for thread in threads {
+        let members = groups.get(&thread.id);
+        let is_priority = |id: &str| {
+            priority_keys(id, &identities)
+                .iter()
+                .any(|key| priorities.contains(key))
+        };
+        thread.focused = is_priority(&thread.id)
+            || members.is_some_and(|group| group.iter().any(|id| is_priority(id)));
+    }
+    Ok(())
+}
 
 pub fn create_category(path: &Path, name: &str, color: &str) -> Result<(), String> {
     let (name, color) = validate_category(name, color)?;
@@ -168,6 +245,7 @@ pub fn prepare_threads(
     let connection = crate::storage::open(path)?;
     let mut threads = threads;
     decorate(&connection, &mut threads)?;
+    decorate_priorities(&connection, &mut threads)?;
     let now = chrono::Utc::now().timestamp();
     let mut statement = connection
         .prepare("SELECT due_at FROM mail_reminders WHERE thread_id = ?1")
@@ -275,6 +353,60 @@ pub fn notify_due(path: &Path) -> Result<bool, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn priority_is_local_persistent_and_follows_conversation_headers() {
+        use crate::providers::{DemoProvider, MailProvider};
+
+        let path = std::env::temp_dir().join(format!(
+            "goshawk-priority-{}.sqlite3",
+            chrono::Utc::now().timestamp_nanos_opt().unwrap_or_default()
+        ));
+        crate::db::initialize(&path).unwrap();
+        let connection = crate::storage::open(&path).unwrap();
+        connection
+            .execute_batch(
+                "INSERT INTO imap_headers VALUES ('m-101', '<first@example.org>', '[]', '[]');
+                 INSERT INTO imap_headers VALUES
+                   ('m-102', '<second@example.org>', '[\"<first@example.org>\"]', '[]');",
+            )
+            .unwrap();
+        drop(connection);
+        set_priority(&path, "m-101", true).unwrap();
+
+        let provider = DemoProvider::new(path.clone());
+        let mut threads = provider
+            .list_threads("inbox", "", None, &Default::default())
+            .unwrap();
+        decorate_priorities(&crate::storage::open(&path).unwrap(), &mut threads).unwrap();
+        assert!(
+            threads
+                .iter()
+                .find(|thread| thread.id == "m-101")
+                .unwrap()
+                .focused
+        );
+        assert!(
+            threads
+                .iter()
+                .find(|thread| thread.id == "m-102")
+                .unwrap()
+                .focused
+        );
+        assert!(
+            !threads
+                .iter()
+                .find(|thread| thread.id == "m-103")
+                .unwrap()
+                .focused
+        );
+
+        set_priority(&path, "m-102", false).unwrap();
+        decorate_priorities(&crate::storage::open(&path).unwrap(), &mut threads).unwrap();
+        assert!(threads.iter().all(|thread| !thread.focused));
+        assert!(set_priority(&path, "missing", true).is_err());
+        let _ = std::fs::remove_file(path);
+    }
 
     #[test]
     fn local_categories_and_reminders_are_persistent() {

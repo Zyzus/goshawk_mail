@@ -365,18 +365,26 @@
          Odebrane
         </h1>
        </div>
-       <button aria-label="Więcej opcji" class="icon-button compact" id="list-more">
+       <div class="list-more-control">
+       <button aria-label="Więcej opcji listy" aria-expanded="false"
+         aria-controls="list-more-menu" class="icon-button compact" id="list-more" type="button">
         ···
        </button>
+       <div class="sort-menu hidden" id="list-more-menu" aria-label="Opcje listy">
+        <button type="button" data-list-action="sync">Synchronizuj konto</button>
+        <button type="button" data-list-action="sort">Sortowanie</button>
+        <button type="button" data-list-action="select">Zaznacz widoczne</button>
+       </div>
+       </div>
       </div>
       <div class="focus-tabs" id="focus-tabs">
-       <button class="focus-tab active" data-focus="focused">
-        Priorytetowe
+       <button class="focus-tab active" data-focus="general" type="button">
+        Ogólne
         <span class="focus-line">
         </span>
        </button>
-       <button class="focus-tab" data-focus="other">
-        Pozostałe
+       <button class="focus-tab" data-focus="focused" type="button">
+        Priorytetowe
        </button>
       </div>
       <div class="quick-filter-strip">
